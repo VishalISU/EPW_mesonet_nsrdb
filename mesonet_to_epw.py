@@ -226,8 +226,23 @@ def build_nsrdb_url() -> str:
 
     lat = getattr(cfg, "nsrdb_lat", 42.02)   # Ames, IA default
     lon = getattr(cfg, "nsrdb_lon", -93.65)
-    # NEW — use dedicated nsrdb_year if set, otherwise fall back to start_year
+
+    # Use nsrdb_year if explicitly set (e.g. Mesonet=2025 but NSRDB only has 2024).
+    # Falls back to start_year if nsrdb_year is not in config.
     year = getattr(cfg, "nsrdb_year", getattr(cfg, "start_year", 2019))
+
+    # Hard stop before hitting the API with an unavailable year.
+    # Update NSRDB_MAX_YEAR when NLR publishes new data (typically ~1 year lag).
+    NSRDB_MAX_YEAR = 2025
+    if int(year) > NSRDB_MAX_YEAR:
+        raise ValueError(
+            f"NSRDB GOES Aggregated v4 only covers up to {NSRDB_MAX_YEAR}. "
+            f"Requested year {year} is not yet available. "
+            f"Set nsrdb_year = {NSRDB_MAX_YEAR} in config to use the most recent "
+            f"available data, or set use_nsrdb_radiation = False to skip the "
+            f"radiation update entirely."
+        )
+
     interval = int(getattr(cfg, "nsrdb_interval_min", 60))
     utc = "false"  # we want local time to align with Mesonet and EPW
     leap_day = "false"  # keep consistent with 365-day EPW
@@ -494,9 +509,10 @@ def resolve_output_path(base_epw_path: Path) -> Path:
         f"_to_{cfg.end_year:04d}{cfg.end_month:02d}{cfg.end_day:02d}"
     )
 
-    # Append an NSRDB tag if radiation sourcing is enabled
+    # Append an NSRDB tag (with year) if radiation sourcing is enabled
     if getattr(cfg, "use_nsrdb_radiation", False):
-        tag += "_nsrdb_rad"
+        nsrdb_yr = getattr(cfg, "nsrdb_year", cfg.start_year)
+        tag += f"_nsrdb{nsrdb_yr}_rad"
 
     return base_epw_path.with_name(f"{base_epw_path.stem}_{tag}.epw")
 
