@@ -15,6 +15,25 @@ Notes
 
 from __future__ import annotations
 
+from pathlib import Path
+
+
+def _load_nsrdb_api_key() -> str:
+    """Read the NSRDB API key from the gitignored secrets file.
+
+    Copy secrets/nsrdb_api_key.example.txt to secrets/nsrdb_api_key.txt and
+    paste your key there. Get a free key at https://developer.nlr.gov/signup/
+    """
+    key_path = Path(__file__).resolve().parent / "secrets" / "nsrdb_api_key.txt"
+    if not key_path.exists():
+        raise FileNotFoundError(
+            "Missing secrets/nsrdb_api_key.txt. Copy "
+            "secrets/nsrdb_api_key.example.txt to secrets/nsrdb_api_key.txt "
+            "and paste your NSRDB API key (https://developer.nlr.gov/signup/)."
+        )
+    return key_path.read_text().strip()
+
+
 # -------------------------
 # Mesonet station settings
 # -------------------------
@@ -67,3 +86,28 @@ hour_offset_for_epw: int = 1
 # Leap-year handling:
 # If True, skip all Mesonet records on Feb 29 to fit a 365-day (8760-hour) EPW.
 skip_feb29: bool = True
+
+# -------------------------
+# NSRDB radiation settings
+# -------------------------
+# Set to True to fetch GHI / DNI / DHI from NSRDB (GOES Aggregated v4) and
+# write it into the output EPW alongside the Mesonet met data.
+use_nsrdb_radiation: bool = True
+
+# Location for NSRDB query (same as the Mesonet station above)
+nsrdb_lat: float = wstation_lat
+nsrdb_lon: float = wstation_long
+
+# NSRDB query year. Independent of the Mesonet start/end year in case NSRDB
+# hasn't published the matching year yet.
+nsrdb_year: int = 2024
+
+# Free API key - register at https://developer.nlr.gov/signup/
+nsrdb_api_key: str = _load_nsrdb_api_key()
+nsrdb_email: str = "vishalm@iastate.edu"
+nsrdb_full_name: str = "VishalM"
+nsrdb_affiliation: str = "Iowa+State+University"
+nsrdb_reason: str = "Building+Energy+Research"
+
+# Temporal resolution in minutes; 60 = hourly (required for year-specific PSM3)
+nsrdb_interval_min: int = 60

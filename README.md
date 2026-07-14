@@ -35,6 +35,24 @@ and how many hourly rows were replaced.
 Default station is `DSM` (Des Moines International Airport),
 lat 41.534, lon -93.6531.
 
+## Solar radiation (NSRDB)
+
+Set `use_nsrdb_radiation = True` in `weather_vars_config.py` (on by default)
+to also pull GHI/DNI/DHI radiation from NREL's NSRDB and write it into the
+EPW. This requires a free NSRDB API key:
+
+```bash
+cp secrets/nsrdb_api_key.example.txt secrets/nsrdb_api_key.txt
+# edit secrets/nsrdb_api_key.txt and paste your key (one line, no quotes)
+```
+
+Get a free key at https://developer.nlr.gov/signup/. The `secrets/`
+directory (except the `.example.txt` placeholder) is gitignored, so the key
+never gets committed.
+
+`nsrdb_year` is independent of the Mesonet date range — set it to whatever
+year NSRDB has actually published if it lags behind your Mesonet period.
+
 ## Leap years
 
 Mesonet source years that are leap years (e.g. 2024) have their Feb 29
