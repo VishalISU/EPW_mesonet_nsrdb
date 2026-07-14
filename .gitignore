@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+venv_mesonet2EPW/
+
+# Secrets (real API key lives here — never commit it)
+secrets/nsrdb_api_key.txt
+
+# Editor
+.vscode/
+
+# EnergyPlus building models & simulation run artifacts
+# (unrelated to weather-file generation)
+IDF/
+op/
+op_2/
+ep_outcsv/
+exp_data/
+
+# Generated / historical EPW outputs and run logs (regenerable by the pipeline)
+EPW/
+*.epw
+*.log
+!/base_EPW_file.epw
+
+# Superseded script copies now consolidated into the tracked
+# mesonet_to_epw.py / weather_vars_config.py at repo root
+epw+rad/
+patch_epw_wind_cr300/
