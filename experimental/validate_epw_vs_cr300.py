@@ -44,7 +44,7 @@ EPW_FILE = Path("/home/mechai/EP23_SCCCommHEAT/mesonet_to_EPW/EPW/Ames_mesonet_2
 CR300_FILE = Path("/home/mechai/EP23_SCCCommHEAT/mesonet_to_EPW/exp_data/CR300_3_Table1.dat")
 
 # Year of CR300 data to compare (2024 has best coverage)
-CR300_YEAR = 2024
+CR300_YEAR = 2025
 
 # Output directory for plots and CSVs
 OUTPUT_DIR = Path("./epw_validation_output")
@@ -79,6 +79,7 @@ EPW_COLS = [
     "TotSkyCover", "OpaSkyCover", "Visibility_km", "CeilHgt_m",
     "PresentWeather", "PrecipWater_mm", "AerosolOptDepth", "SnowDepth_cm",
     "DaysSinceLastSnow", "Albedo", "LiqPrecipDepth_mm", "LiqPrecipRate_hr",
+    "LiqPrecipQuantity",   # parts[34] — present in some EPW variants
 ]
 
 CR300_COLS = [
@@ -144,7 +145,11 @@ def print_metrics(label: str, m: dict) -> None:
 def load_epw(epw_path: Path) -> pd.DataFrame:
     print(f"\nLoading EPW: {epw_path.name}")
     df = pd.read_csv(epw_path, skiprows=8, header=None)
-    df.columns = EPW_COLS[:df.shape[1]]
+    # Pad column list if EPW has more fields than EPW_COLS defines
+    n_cols = df.shape[1]
+    col_names = EPW_COLS[:n_cols] if n_cols <= len(EPW_COLS) else \
+        EPW_COLS + [f"Extra_{i}" for i in range(n_cols - len(EPW_COLS))]
+    df.columns = col_names
     for c in NUMERIC_EPW:
         if c in df.columns:
             df[c] = pd.to_numeric(df[c], errors="coerce")
